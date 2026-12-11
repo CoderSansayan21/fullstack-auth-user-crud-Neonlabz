@@ -38,8 +38,10 @@ export class Env {
   @MinLength(32)
   JWT_SECRET!: string;
 
-  @IsString()
-  JWT_EXPIRES_IN = '1h';
+  @Type(() => Number)
+  @IsInt()
+  @Min(60)
+  JWT_EXPIRES_IN_SECONDS = 3600;
 }
 
 export function validate(config: Record<string, unknown>): Env {
