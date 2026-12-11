@@ -16,9 +16,19 @@ export class ApiError extends Error {
   }
 }
 
-interface RequestOptions {
+export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   body?: unknown;
+  signal?: AbortSignal;
+}
+
+export function isAbortError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'name' in error &&
+    (error as { name: unknown }).name === 'AbortError'
+  );
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -45,6 +55,7 @@ export async function request<T>(
     method: options.method ?? 'GET',
     credentials: 'include',
     headers,
+    signal: options.signal,
   };
 
   if (options.body !== undefined) {
@@ -55,7 +66,8 @@ export async function request<T>(
   let response: Response;
   try {
     response = await fetch(`${API_URL}${path}`, init);
-  } catch {
+  } catch (error: unknown) {
+    if (isAbortError(error)) throw error;
     throw new ApiError(0, [UNREACHABLE_ERROR_MESSAGE]);
   }
 

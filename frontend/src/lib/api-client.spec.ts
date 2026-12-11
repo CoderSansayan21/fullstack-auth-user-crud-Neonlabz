@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.stubEnv('NEXT_PUBLIC_API_URL', 'http://localhost:3001/');
 
-const { ApiError, request } = await import('./api-client');
+const { ApiError, isAbortError, request } = await import('./api-client');
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -80,5 +80,18 @@ describe('api client', () => {
     await expect(request('/health')).rejects.toEqual(
       new ApiError(0, ['Unable to reach the server. Please check your connection and try again.']),
     );
+  });
+
+  it('rethrows AbortError unchanged and forwards the signal', async () => {
+    const controller = new AbortController();
+    const abortError = new Error('aborted');
+    abortError.name = 'AbortError';
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockRejectedValue(abortError);
+
+    expect(isAbortError(abortError)).toBe(true);
+    await expect(request('/users', { signal: controller.signal })).rejects.toBe(abortError);
+    expect(fetchMock).toHaveBeenCalledWith('http://localhost:3001/users', expect.objectContaining({
+      signal: controller.signal,
+    }));
   });
 });

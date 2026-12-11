@@ -7,3 +7,4 @@ if (!configuredApiUrl || configuredApiUrl.trim().length === 0) {
 }
 
 export const API_URL = configuredApiUrl.replace(/\/$/, '');
+export const USERS_PER_PAGE = 10;
