@@ -1,5 +1,10 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
+import {
+  EMAIL_MAX_LENGTH,
+  NAME_MAX_LENGTH,
+  NAME_MIN_LENGTH,
+} from './user.constants';
 
 export interface UserJson {
   _id?: unknown;
@@ -25,7 +30,12 @@ export interface UserJson {
   },
 })
 export class User {
-  @Prop({ required: true, trim: true, minlength: 2, maxlength: 50 })
+  @Prop({
+    required: true,
+    trim: true,
+    minlength: NAME_MIN_LENGTH,
+    maxlength: NAME_MAX_LENGTH,
+  })
   name!: string;
 
   @Prop({
@@ -33,7 +43,7 @@ export class User {
     unique: true,
     lowercase: true,
     trim: true,
-    maxlength: 254,
+    maxlength: EMAIL_MAX_LENGTH,
   })
   email!: string;
 

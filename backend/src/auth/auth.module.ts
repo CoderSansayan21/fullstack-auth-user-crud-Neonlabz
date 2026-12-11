@@ -7,10 +7,12 @@ import { AuthService } from './auth.service';
 import { Env } from '../config/env.validation';
 import { UsersModule } from '../users/users.module';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { AuthCookieModule } from './auth-cookie.module';
 
 @Module({
   imports: [
     UsersModule,
+    AuthCookieModule,
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService<Env, true>) => ({

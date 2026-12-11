@@ -1,5 +1,9 @@
 import 'reflect-metadata';
-import { ConflictException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
 import { Model } from 'mongoose';
 import { User } from './user.schema';
 import { UsersService } from './users.service';
@@ -65,5 +69,101 @@ describe('UsersService', () => {
 
     expect(noPasswordQuery.select).toHaveBeenCalledWith('-password');
     expect(withPasswordQuery.select).toHaveBeenCalledWith('+password');
+  });
+
+  it('finds a sorted page and computes pagination metadata', async () => {
+    const data = [{ id: 'user-id' }];
+    const query = {
+      sort: jest.fn().mockReturnThis(),
+      skip: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
+      exec: jest.fn().mockResolvedValue(data),
+    };
+    const model = {
+      find: jest.fn().mockReturnValue(query),
+      countDocuments: jest.fn().mockReturnValue({
+        exec: jest.fn().mockResolvedValue(21),
+      }),
+    } as unknown as Model<User>;
+    const service = new UsersService(model);
+
+    await expect(service.findAll({ page: 3, limit: 10 })).resolves.toEqual({
+      data,
+      meta: { total: 21, page: 3, limit: 10, totalPages: 3 },
+    });
+    expect(query.sort).toHaveBeenCalledWith({ _id: -1 });
+    expect(query.skip).toHaveBeenCalledWith(20);
+    expect(query.limit).toHaveBeenCalledWith(10);
+  });
+
+  it('returns an empty page with zero total pages for an empty collection', async () => {
+    const query = {
+      sort: jest.fn().mockReturnThis(),
+      skip: jest.fn().mockReturnThis(),
+      limit: jest.fn().mockReturnThis(),
+      exec: jest.fn().mockResolvedValue([]),
+    };
+    const model = {
+      find: jest.fn().mockReturnValue(query),
+      countDocuments: jest.fn().mockReturnValue({
+        exec: jest.fn().mockResolvedValue(0),
+      }),
+    } as unknown as Model<User>;
+
+    await expect(
+      new UsersService(model).findAll({ page: 2, limit: 10 }),
+    ).resolves.toEqual({
+      data: [],
+      meta: { total: 0, page: 2, limit: 10, totalPages: 0 },
+    });
+  });
+
+  it('updates atomically with validators and maps duplicate email errors', async () => {
+    const updatedUser = { id: 'user-id' };
+    const query = { exec: jest.fn().mockResolvedValue(updatedUser) };
+    const findByIdAndUpdate = jest.fn().mockReturnValue(query);
+    const service = new UsersService({
+      findByIdAndUpdate,
+    } as unknown as Model<User>);
+
+    await expect(service.update('user-id', { name: 'Grace' })).resolves.toBe(
+      updatedUser,
+    );
+    expect(findByIdAndUpdate).toHaveBeenCalledWith(
+      'user-id',
+      { $set: { name: 'Grace' } },
+      { new: true, runValidators: true },
+    );
+
+    query.exec.mockRejectedValue({ code: 11000 });
+    await expect(
+      service.update('user-id', { email: 'used@example.com' }),
+    ).rejects.toEqual(new ConflictException('Email already registered'));
+  });
+
+  it('rejects empty updates and missing updated users', async () => {
+    const exec = jest.fn().mockResolvedValue(null);
+    const service = new UsersService({
+      findByIdAndUpdate: jest.fn().mockReturnValue({ exec }),
+    } as unknown as Model<User>);
+
+    await expect(service.update('user-id', {})).rejects.toEqual(
+      new BadRequestException('Provide at least one field to update'),
+    );
+    await expect(service.update('user-id', { name: 'Grace' })).rejects.toEqual(
+      new NotFoundException('User not found'),
+    );
+  });
+
+  it('throws not found when removing a missing user', async () => {
+    const service = new UsersService({
+      findByIdAndDelete: jest.fn().mockReturnValue({
+        exec: jest.fn().mockResolvedValue(null),
+      }),
+    } as unknown as Model<User>);
+
+    await expect(service.remove('user-id')).rejects.toEqual(
+      new NotFoundException('User not found'),
+    );
   });
 });

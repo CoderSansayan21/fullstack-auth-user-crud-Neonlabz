@@ -1,18 +1,15 @@
 import {
   Controller,
-  Body,
   Get,
+  Body,
   HttpCode,
   HttpStatus,
   Post,
   Res,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { Response } from 'express';
-import { Env, NodeEnvironment } from '../config/env.validation';
-import { AUTH_COOKIE_NAME } from './auth.constants';
 import { AuthService } from './auth.service';
-import { buildAuthCookieOptions } from './auth-cookie';
+import { AuthCookieService } from './auth-cookie.service';
 import { CurrentUser } from './decorators/current-user.decorator';
 import { Public } from './decorators/public.decorator';
 import { LoginDto } from './dto/login.dto';
@@ -21,18 +18,10 @@ import { UserDocument } from '../users/user.schema';
 
 @Controller('auth')
 export class AuthController {
-  private readonly cookieOptions: ReturnType<typeof buildAuthCookieOptions>;
-
   constructor(
     private readonly authService: AuthService,
-    configService: ConfigService<Env, true>,
-  ) {
-    this.cookieOptions = buildAuthCookieOptions({
-      isProduction:
-        configService.getOrThrow('NODE_ENV') === NodeEnvironment.Production,
-      maxAgeSeconds: configService.getOrThrow('JWT_EXPIRES_IN_SECONDS'),
-    });
-  }
+    private readonly authCookieService: AuthCookieService,
+  ) {}
 
   @Post('register')
   @Public()
@@ -49,7 +38,7 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<UserDocument> {
     const { user, accessToken } = await this.authService.login(dto);
-    response.cookie(AUTH_COOKIE_NAME, accessToken, this.cookieOptions);
+    this.authCookieService.set(response, accessToken);
     return user;
   }
 
@@ -57,13 +46,7 @@ export class AuthController {
   @Public()
   @HttpCode(HttpStatus.NO_CONTENT)
   logout(@Res({ passthrough: true }) response: Response): void {
-    const { httpOnly, path, secure, sameSite } = this.cookieOptions;
-    response.clearCookie(AUTH_COOKIE_NAME, {
-      httpOnly,
-      path,
-      secure,
-      sameSite,
-    });
+    this.authCookieService.clear(response);
   }
 
   @Get('me')
