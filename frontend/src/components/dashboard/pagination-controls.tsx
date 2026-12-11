@@ -19,22 +19,22 @@ export function PaginationControls({ page, totalPages, loading }: PaginationCont
   }
 
   return (
-    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
+    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[#b99542]/20 pt-4">
       <Button
         type="button"
-        className="border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+        className="border border-[#b99542]/45 bg-transparent text-[#e8c982] hover:bg-[#8a6030]/20"
         disabled={page <= 1}
         loading={false}
         onClick={() => goToPage(page - 1)}
       >
         Previous
       </Button>
-      <p className="text-sm text-slate-600" aria-live="polite">
+      <p className="text-sm text-[#b8aa8f]" aria-live="polite">
         Page {page} of {totalPages}
       </p>
       <Button
         type="button"
-        className="border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+        className="border border-[#b99542]/45 bg-transparent text-[#e8c982] hover:bg-[#8a6030]/20"
         disabled={page >= totalPages}
         loading={false}
         onClick={() => goToPage(page + 1)}

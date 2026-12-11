@@ -16,6 +16,10 @@ export class ApiError extends Error {
   }
 }
 
+export function isTransientError(error: unknown): boolean {
+  return error instanceof ApiError && [0, 502, 503, 504].includes(error.status);
+}
+
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   body?: unknown;

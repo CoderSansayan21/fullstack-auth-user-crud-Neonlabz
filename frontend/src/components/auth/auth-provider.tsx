@@ -12,7 +12,8 @@ import {
   type RegisterValues,
 } from '@/lib/auth-api';
 import { clearSessionHint, setSessionHint } from '@/lib/session-hint';
-import { ApiError } from '@/lib/api-client';
+import { ApiError, isTransientError } from '@/lib/api-client';
+import { retry } from '@/lib/retry';
 
 type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
 
@@ -39,8 +40,14 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
     if (initialized.current) return;
     initialized.current = true;
     let mounted = true;
+    const controller = new AbortController();
 
-    void getMe()
+    void retry(() => getMe(controller.signal), {
+      attempts: 15,
+      delayMs: 5000,
+      shouldRetry: isTransientError,
+      signal: controller.signal,
+    })
       .then((currentUser) => {
         if (!mounted) return;
         setUser(currentUser);
@@ -57,6 +64,7 @@ export function AuthProvider({ children }: Readonly<{ children: React.ReactNode 
 
     return () => {
       mounted = false;
+      controller.abort();
     };
   }, []);
 

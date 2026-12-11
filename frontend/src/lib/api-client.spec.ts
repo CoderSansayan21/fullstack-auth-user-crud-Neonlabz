@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.stubEnv('NEXT_PUBLIC_API_URL', 'http://localhost:3001/');
 
-const { ApiError, isAbortError, request } = await import('./api-client');
+const { ApiError, isAbortError, isTransientError, request } = await import('./api-client');
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -93,5 +93,16 @@ describe('api client', () => {
     expect(fetchMock).toHaveBeenCalledWith('http://localhost:3001/users', expect.objectContaining({
       signal: controller.signal,
     }));
+  });
+
+  it('recognizes only transient API statuses', () => {
+    for (const status of [0, 502, 503, 504]) {
+      expect(isTransientError(new ApiError(status, ['temporary']))).toBe(true);
+    }
+    for (const status of [400, 401, 403, 404, 409, 500]) {
+      expect(isTransientError(new ApiError(status, ['not temporary']))).toBe(false);
+    }
+    expect(isTransientError(new Error('temporary'))).toBe(false);
+    expect(isTransientError('temporary')).toBe(false);
   });
 });

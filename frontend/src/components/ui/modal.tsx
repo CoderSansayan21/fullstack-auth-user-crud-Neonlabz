@@ -41,10 +41,10 @@ export function Modal({ open, onClose, title, children, closeDisabled = false }:
       ref={dialogRef}
       aria-labelledby="modal-title"
       onClick={handleBackdropClick}
-      className="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl backdrop:bg-slate-950/50"
+      className="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-[#b99542]/65 bg-[#232323] p-0 text-[#f5e6c0] shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop:bg-black/75"
     >
       <div className="max-h-[85dvh] overflow-y-auto p-6">
-        <h2 id="modal-title" className="text-xl font-semibold text-slate-950">
+        <h2 id="modal-title" className="text-xl font-semibold text-[#f5e6c0]">
           {title}
         </h2>
         <div className="mt-5">{children}</div>

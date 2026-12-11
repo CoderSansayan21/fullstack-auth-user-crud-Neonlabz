@@ -80,18 +80,18 @@ export function ProfileCard({ onUpdated }: ProfileCardProps) {
   }
 
   return (
-    <section aria-labelledby="profile-heading" className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-      <h2 id="profile-heading" className="text-xl font-semibold text-slate-950">Your profile</h2>
+    <section aria-labelledby="profile-heading" className="min-w-0 rounded-2xl border border-[#b99542]/45 bg-[#232323] p-5 shadow-[0_18px_45px_rgba(0,0,0,0.4)] sm:p-6">
+      <h2 id="profile-heading" className="text-xl font-semibold text-[#f5e6c0]">Your profile</h2>
       <div className="mt-5 flex min-w-0 items-center gap-3">
-        <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-blue-100 text-lg font-semibold text-blue-700">
+        <div className="flex size-12 shrink-0 items-center justify-center rounded-full border border-[#e8c982]/60 bg-[#8a6030]/30 text-lg font-semibold text-[#e8c982] shadow-[inset_0_1px_0_rgba(232,201,130,0.2),0_7px_14px_rgba(0,0,0,0.35)]">
           {profileUser.name.trim().charAt(0).toUpperCase()}
         </div>
         <div className="min-w-0">
-          <p className="truncate font-semibold text-slate-950" title={profileUser.name}>{profileUser.name}</p>
-          <p className="truncate text-sm text-slate-600" title={profileUser.email}>{profileUser.email}</p>
+          <p className="truncate font-semibold text-[#f5e6c0]" title={profileUser.name}>{profileUser.name}</p>
+          <p className="truncate text-sm text-[#b8aa8f]" title={profileUser.email}>{profileUser.email}</p>
         </div>
       </div>
-      <p className="mt-4 text-sm text-slate-500">Member since {formatDate(profileUser.createdAt)}</p>
+      <p className="mt-4 text-sm text-[#b8aa8f]">Member since {formatDate(profileUser.createdAt)}</p>
       {success ? <Alert variant="success" className="mt-5" aria-live="polite">Profile updated</Alert> : null}
       {topError ? <Alert className="mt-5" aria-live="polite">{topError}</Alert> : null}
       <form className="mt-5 space-y-4" onSubmit={save} noValidate>
@@ -99,7 +99,7 @@ export function ProfileCard({ onUpdated }: ProfileCardProps) {
         <TextField id="profile-email" label="Email" type="email" autoComplete="email" value={values.email} onChange={(event) => edit('email', event.target.value)} error={errors.email} />
         <div className="flex flex-wrap gap-3 pt-1">
           <Button type="submit" loading={saving} disabled={isProfileUnchanged(profileUser, values)}>Save changes</Button>
-          <Button type="button" className="border border-slate-300 bg-white text-slate-700 hover:bg-slate-50" onClick={reset} disabled={saving}>Reset</Button>
+          <Button type="button" className="border border-[#b99542]/45 bg-transparent text-[#e8c982] hover:bg-[#8a6030]/20" onClick={reset} disabled={saving}>Reset</Button>
         </div>
       </form>
     </section>

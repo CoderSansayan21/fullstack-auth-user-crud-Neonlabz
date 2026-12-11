@@ -54,20 +54,20 @@ export function DeleteAccountSection() {
   }
 
   return (
-    <section aria-labelledby="danger-heading" className="rounded-2xl border border-red-200 bg-white p-5 shadow-sm sm:p-6">
-      <h2 id="danger-heading" className="text-xl font-semibold text-red-700">Danger zone</h2>
-      <p className="mt-2 text-sm leading-6 text-slate-600">Deleting your account is permanent and cannot be undone.</p>
-      <Button type="button" className="mt-5 bg-red-600 hover:bg-red-700 focus:ring-red-200" onClick={() => { setOpen(true); setError(null); }}>
+    <section aria-labelledby="danger-heading" className="rounded-2xl border border-[#8a6030]/70 bg-[#232323] p-5 shadow-[0_18px_45px_rgba(0,0,0,0.4)] sm:p-6">
+      <h2 id="danger-heading" className="text-xl font-semibold text-[#e8c982]">Danger zone</h2>
+      <p className="mt-2 text-sm leading-6 text-[#b8aa8f]">Deleting your account is permanent and cannot be undone.</p>
+      <Button type="button" className="mt-5 border border-[#b99542]/60 bg-[#8a6030]/35 text-[#f5e6c0] hover:bg-[#8a6030]/55 focus:ring-[#e8c982]/25" onClick={() => { setOpen(true); setError(null); }}>
         Delete my account
       </Button>
       <Modal open={open} onClose={close} closeDisabled={loading} title="Delete account">
         <div className="space-y-4">
-          <p className="text-sm leading-6 text-slate-600">This permanently deletes your account and removes your access. Type your email to confirm.</p>
+          <p className="text-sm leading-6 text-[#b8aa8f]">This permanently deletes your account and removes your access. Type your email to confirm.</p>
           {error ? <Alert aria-live="polite">{error}</Alert> : null}
           <TextField label="Your email" id="delete-email" type="email" autoComplete="email" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
           <div className="flex flex-wrap justify-end gap-3 pt-2">
-            <Button type="button" className="border border-slate-300 bg-white text-slate-700 hover:bg-slate-50" onClick={close} disabled={loading}>Cancel</Button>
-            <Button type="button" className="bg-red-600 hover:bg-red-700 focus:ring-red-200" loading={loading} disabled={!matches} onClick={confirmDelete}>Delete permanently</Button>
+            <Button type="button" className="border border-[#b99542]/45 bg-transparent text-[#e8c982] hover:bg-[#8a6030]/20" onClick={close} disabled={loading}>Cancel</Button>
+            <Button type="button" className="border border-[#b99542]/60 bg-[#8a6030]/55 text-[#f5e6c0] hover:bg-[#8a6030]/75 focus:ring-[#e8c982]/25" loading={loading} disabled={!matches} onClick={confirmDelete}>Delete permanently</Button>
           </div>
         </div>
       </Modal>

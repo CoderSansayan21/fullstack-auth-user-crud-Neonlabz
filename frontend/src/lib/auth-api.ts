@@ -24,6 +24,6 @@ export function logout(): Promise<void> {
   return request<void>('/auth/logout', { method: 'POST' });
 }
 
-export function getMe(): Promise<User> {
-  return request<User>('/auth/me');
+export function getMe(signal?: AbortSignal): Promise<User> {
+  return request<User>('/auth/me', { signal });
 }

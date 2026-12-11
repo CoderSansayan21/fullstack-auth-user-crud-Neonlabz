@@ -7,11 +7,11 @@ interface AlertProps extends HTMLAttributes<HTMLDivElement> {
 export function Alert({ variant = 'error', className = '', ...props }: AlertProps) {
   const colors =
     variant === 'success'
-      ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-      : 'border-red-200 bg-red-50 text-red-700';
+      ? 'border-[#e8c982]/60 bg-[#8a6030]/20 text-[#f5e6c0]'
+      : 'border-[#b99542]/55 bg-[#8a6030]/20 text-[#e8c982]';
   return (
     <div
-      className={`rounded-lg border px-3 py-2 text-sm ${colors} ${className}`}
+      className={`rounded-lg border px-3 py-2 text-sm shadow-[0_8px_24px_rgba(0,0,0,0.18)] ${colors} ${className}`}
       role="alert"
       {...props}
     />
